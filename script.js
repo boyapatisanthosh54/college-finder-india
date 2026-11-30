@@ -28,6 +28,7 @@ const $=id=>document.getElementById(id);
 const inr=v=>v>=100000?"₹"+(v/100000).toFixed(v%100000?1:0)+" lakh/yr":"₹"+v.toLocaleString("en-IN")+"/yr";
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mem={user:null,profile:null,otp:null};   // fallback if storage is blocked
+let demoMode=true;
 const getUser=()=>store.get("cf_user")||mem.user;
 const getProfile=()=>mem.profile;
 
@@ -47,7 +48,7 @@ $("verifyOtp").onclick=()=>{
   if($("otp").value.trim()!==mem.otp){say($("lmsg"),"That OTP is wrong. Check the code and try again.",1);return;}
   const u={name:$("name").value.trim(),mobile:$("mobile").value.trim()};mem.user=u;store.set("cf_user",u);start();
 };
-$("logout").onclick=()=>{mem.user=null;try{localStorage.removeItem("cf_user")}catch(e){}location.hash="";location.reload();};
+$("logout").onclick=()=>{mem.user=null;mem.profile=null;try{localStorage.removeItem("cf_user")}catch(e){}location.hash="";location.reload();};
 
 /* ---------- Pages ---------- */
 function route(){
@@ -135,6 +136,7 @@ $("saveProfile").onclick=async()=>{
   const p={education:$("edu").value,year:Number($("yr").value),minFees:Number($("minFees").value),maxFees:$("maxFees").value===""?null:Number($("maxFees").value),preferredState:$("preferredState").value,collegeType:$("collegeType").value,hostelRequired:$("hostelRequired").checked,scholarshipInterest:$("scholarshipInterest").checked,course:Number($("course").value)};
   if(!p.education||!p.year||$("course").value===""){say($("pmsg"),"Fill in your education, completion year, and course.",1);return;}
   if(p.maxFees!==null&&p.minFees>p.maxFees){say($("pmsg"),"Minimum fees must be less than or equal to maximum fees.",1);return;}
+  if(demoMode){mem.profile=p;route();say($("pmsg"),"Preferences saved for this browser session only; the public demo does not store profiles.");return;}
   const button=$("saveProfile");button.disabled=true;
   try{
     const response=await fetch("/api/profile",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:user.mobile,...p})});
@@ -145,6 +147,7 @@ $("saveProfile").onclick=async()=>{
   finally{button.disabled=false;}
 };
 $("sendMsg").onclick=async()=>{
+  if(demoMode){say($("cmsg"),"Contact message storage is disabled in this public demo.");return;}
   const name=$("cn").value.trim();
   const phone=$("cmobile").value.trim();
   const message=$("cm").value.trim();
@@ -180,6 +183,7 @@ function add(t,who){const d=document.createElement("div");d.className="m "+who;d
 async function ask(q){
   const question=q.trim();if(!question)return;
   add(question,"me");chatHistory.push({role:"user",content:question});
+  if(demoMode){add("AI chat is unavailable in this public demo. Run the app locally with Ollama for AI replies.","bot");$("cb-status").textContent="Assistant unavailable in public demo.";return;}
   const send=$("cb-form").querySelector("button[type='submit']");send.disabled=true;$("cb-status").textContent="Thinking…";
   try{
     const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,history:chatHistory.slice(-7,-1),profile:getProfile()})});
@@ -227,7 +231,12 @@ async function start(){
   const user=getUser();$("welcomeName").textContent=user&&user.name?user.name:"there";
   $("accountName").textContent=user&&user.name?user.name:"Student";
   $("accountMobile").textContent=user&&user.mobile?user.mobile:"Not available";
-  try{await loadProfile(user);}catch(error){mem.profile=null;say($("pmsg"),"Could not connect to profile storage. Check that the backend is running.",1);}
+  try{
+    const response=await fetch("/api/health");
+    if(!response.ok)throw new Error("The app status could not be checked.");
+    demoMode=Boolean((await response.json()).demoMode);
+    if(!demoMode)await loadProfile(user);
+  }catch(error){demoMode=true;say($("pmsg"),"Could not verify server settings. Profile, contact, and AI services are disabled for this session.",1);}
   route();
 }
 window.addEventListener("hashchange",route);
