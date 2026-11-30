@@ -151,7 +151,7 @@ const server = http.createServer(async (request, response) => {
 
   if (url.pathname === "/api/health" && request.method === "GET") {
     database.prepare("SELECT 1").get();
-    return sendJson(response, 200, { status: "ok", database: "connected", demoMode, ai: demoMode ? "unavailable" : "local Ollama" });
+    return sendJson(response, 200, { status: "ok", database: "connected", demoMode, ai: demoMode ? "sample-data assistant" : "local Ollama" });
   }
 
   if (url.pathname === "/api/profile" && request.method === "GET") {
