@@ -1,6 +1,6 @@
 # College Finder India
 
-College Finder India: demo mobile + OTP login, college recommendations, profile, contact form, and a local Ollama-powered AI assistant with browser speech input. Contact messages and student profiles are stored in a local SQLite database.
+College Finder India: demo mobile + OTP login, college recommendations, profile, contact form, and a college assistant with browser speech input. The public demo assistant answers from the bundled sample college list and general admissions-planning guidance. For open-ended AI replies when running locally, the app can use Ollama. Contact messages and student profiles are stored in a local SQLite database when demo mode is off.
 
 ## Run in VS Code
 1. Install Node.js 22.5 or newer.
@@ -28,7 +28,7 @@ The optional app contact number is configured with the `CONTACT_PHONE` environme
 ## Public demo deployment
 Live demo: https://college-finder-india.onrender.com
 
-The included `render.yaml` deploys the Node service on Render with `DEMO_MODE=true`. In this mode, profile reads/writes and contact-message storage are deliberately disabled because the demo OTP is not real authentication. Preferences are kept in browser memory for the current session only. The local Ollama-backed assistant also requires a separately hosted model service, so chat reports that it is unavailable in the public demo. College browsing and sample recommendations remain available. Render's free service uses an ephemeral filesystem; do not enable personal-data persistence there. Configure `CONTACT_PHONE` in the Render dashboard only if you intend that number to be public.
+The included `render.yaml` deploys the Node service on Render with `DEMO_MODE=true`. In this mode, profile reads/writes and contact-message storage are deliberately disabled because the demo OTP is not real authentication. Preferences are kept in browser memory for the current session only. The chatbot works in demo mode using the bundled sample data and general admissions guidance; open-ended Ollama-backed AI is available only when running locally with Ollama configured. College browsing and sample recommendations remain available. Render's free service uses an ephemeral filesystem; do not enable personal-data persistence there. Configure `CONTACT_PHONE` in the Render dashboard only if you intend that number to be public.
 
 To deploy, push this folder to a GitHub repository, then create a new Render Blueprint from that repository and apply `render.yaml`. The service binds to Render's provided `PORT` and listens on all network interfaces. Verify `/api/health` reports `status: "ok"` and `demoMode: true` after deploy.
 

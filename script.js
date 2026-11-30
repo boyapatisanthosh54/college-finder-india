@@ -177,13 +177,52 @@ async function loadContactPhone(){
 loadContactPhone();
 
 /* ---------- Local AI assistant ---------- */
-const SUGG=["How do I choose a course?","How do entrance exams work?","What should I compare between colleges?","Suggest questions to ask an admissions office"];
+const SUGG=["Suggest B.Tech colleges","Colleges under ₹50,000","How do entrance exams work?","How do I choose a course?"];
 const chatHistory=[];
 function add(t,who){const d=document.createElement("div");d.className="m "+who;d.textContent=t;$("cb-log").appendChild(d);$("cb-log").scrollTop=1e9;}
+function demoAnswer(question){
+  const text=question.toLowerCase().replace(/[’']/g,"");
+  const college=COLLEGES.find(item=>text.includes(item.n.toLowerCase().replace(/[’']/g,"")));
+  if(college)return `${college.n} — ${college.c}\nCourse: ${COURSES[college.k]}\nSample fees: ${inr(college.f)}\n${college.t}\nFees and admissions are sample estimates. Check the college’s official website for current details.`;
+
+  const courseRules=[
+    [/\bb\.?\s?tech\b|\bbtech\b|engineer|iit|nit/,0],
+    [/\bmbbs\b|medical|neet|doctor/,1],
+    [/\bb\.?\s?com\b|\bbcom\b|\bbba\b|commerce/,2],
+    [/\barts\b|\bscience\b|\bbsc\b/,3],
+    [/\bmba\b|management|\bcat\b/,4],
+    [/\blaw\b|\bllb\b|\bclat\b/,5]
+  ];
+  const course=courseRules.find(([pattern])=>pattern.test(text));
+  const feeMatch=text.match(/(?:under|below|within|less than|upto|up to)\s*₹?\s*([\d,]+(?:\.\d+)?)\s*(lakh|lakhs|l\b|k\b)?/);
+  let maxFees=null;
+  if(feeMatch){
+    maxFees=Number(feeMatch[1].replace(/,/g,""));
+    if(/^(?:lakh|lakhs|l)$/.test(feeMatch[2]||""))maxFees*=100000;
+    else if(feeMatch[2]==="k")maxFees*=1000;
+  }
+  if(course||maxFees!==null||/\bcheap(?:est)?\b|\blow fees?\b|\baffordable\b/.test(text)){
+    const matches=COLLEGES.filter(item=>(!course||item.k===course[1])&&(maxFees===null||item.f<=maxFees)).sort((a,b)=>a.f-b.f);
+    if(!matches.length)return "I couldn’t find a college in my sample list for those filters. Try another course or a higher budget.";
+    return `Here are matching sample colleges:\n${matches.slice(0,6).map(item=>`• ${item.n} — ${inr(item.f)}`).join("\n")}\nCheck official college websites to confirm current fees and admission requirements.`;
+  }
+  if(/\b(exam|entrance|admission|jee|neet|cuet|clat|cat)\b/.test(text)){
+    return "Entrance exams and eligibility depend on the college and course. My sample list mentions JEE Advanced (IIT Bombay), JEE Main (NIT Trichy), NEET UG (AIIMS and MAMC), CUET (some listed colleges), CAT (MBA examples), and CLAT (law examples). Confirm current requirements and dates with the exam authority and college.";
+  }
+  if(/\b(scholarship|financial aid|funding)\b/.test(text))return "The National Scholarship Portal lists central and state scholarship schemes. Eligibility and deadlines vary, so check the portal and your college’s official financial-aid page.";
+  if(/\b(compare|choose|select|decide|what should i look)\b/.test(text))return "Compare course accreditation and curriculum, eligibility and entrance exams, total yearly costs, location, facilities, placement information, and scholarship options. Confirm details directly with each college.";
+  if(/\b(suggest|recommend|for me|my profile)\b/.test(text)){
+    const profile=getProfile();
+    const matches=profile?recommend(profile):[];
+    if(matches.length)return `Based on the preferences saved in this browser session:\n${matches.slice(0,6).map(item=>`• ${item.n} — ${inr(item.f)}`).join("\n")}\nThese are sample matches, not an admission prediction.`;
+    return "Tell me a course (for example B.Tech, MBBS, or MBA) or a yearly-fee limit, and I’ll filter the sample college list. You can also save preferences in Profile for this browser session.";
+  }
+  return "I can help filter the sample college list by course or yearly fees, look up a listed college, or share general admissions-planning tips. Try “B.Tech colleges under ₹2 lakh” or ask about IIT Bombay.";
+}
 async function ask(q){
   const question=q.trim();if(!question)return;
   add(question,"me");chatHistory.push({role:"user",content:question});
-  if(demoMode){add("AI chat is unavailable in this public demo. Run the app locally with Ollama for AI replies.","bot");$("cb-status").textContent="Assistant unavailable in public demo.";return;}
+  if(demoMode){const reply=demoAnswer(question);add(reply,"bot");chatHistory.push({role:"assistant",content:reply});$("cb-status").textContent="Sample college assistant replied.";return;}
   const send=$("cb-form").querySelector("button[type='submit']");send.disabled=true;$("cb-status").textContent="Thinking…";
   try{
     const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,history:chatHistory.slice(-7,-1),profile:getProfile()})});
