@@ -1,0 +1,12 @@
+{
+  "name": "college-finder-india",
+  "version": "1.0.0",
+  "private": true,
+  "description": "College Finder India local application and SQLite contact backend",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

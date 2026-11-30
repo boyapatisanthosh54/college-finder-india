@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>College Finder India</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+
+<!-- LOGIN -->
+<section id="login" class="login card">
+  <h1>College Finder India</h1>
+  <p class="muted">Log in with your mobile number to get college suggestions that fit you.</p>
+  <div id="step1">
+    <label for="name">Your name</label>
+    <input id="name" type="text" maxlength="60" placeholder="Enter your name" autocomplete="name">
+    <label for="mobile">Mobile number</label>
+    <input id="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national">
+    <button class="btn" id="sendOtp">Send OTP</button>
+  </div>
+  <div id="step2" class="hide">
+    <label for="otp">Enter the 6-digit OTP</label>
+    <input id="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <button class="btn" id="verifyOtp">Verify and log in</button>
+    <button class="btn ghost" id="back">Change number</button>
+  </div>
+  <p id="lmsg" class="msg hide" role="status"></p>
+</section>
+
+<!-- APP -->
+<div id="app" class="hide">
+<header><div class="bar">
+  <a class="brand-mark" href="#home" aria-label="College Finder home" title="College Finder home"><img src="https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=160&h=160&q=85" alt="University library bookshelves"></a>
+  <div class="brand-copy">
+    <h2 class="brand-title">College Finder India</h2>
+    <p class="brand-caption">Find the course that fits your future</p>
+  </div>
+  <nav id="nav">
+    <a href="#home" data-p="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#profile" data-p="profile"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
+    <a href="#colleges" data-p="colleges"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5m4-2v7"/></svg>Colleges</a>
+  </nav>
+</div></header>
+<main>
+  <section id="p-home">
+    <div class="welcome-banner">
+      <p class="welcome-kicker">YOUR NEXT CHAPTER STARTS HERE</p>
+      <h1>Welcome, <span id="welcomeName">there</span>!</h1>
+      <p>Discover colleges that can take your ambitions further.</p>
+    </div>
+    <h2 class="section-title">Colleges picked for you</h2>
+    <p id="homeNote" class="muted"></p>
+    <div id="recs" class="grid"></div>
+    <h2 style="margin-top:2rem">Education news</h2>
+    <div id="news" class="grid"></div>
+  </section>
+
+  <section id="p-profile" class="hide">
+    <h1>Your profile</h1>
+    <p class="muted">Manage your preferences, support requests, and account.</p>
+    <div class="profile-options">
+    <details class="profile-option">
+      <summary>Details</summary>
+      <div class="profile-option-body">
+      <label for="edu">Highest education</label>
+      <select id="edu"><option value="">Select</option><option>10th (Class X)</option><option>12th (Class XII)</option><option>Diploma</option><option>Graduate</option></select>
+      <label for="yr">Year of completion</label>
+      <input id="yr" type="number" min="2000" max="2035" placeholder="e.g. 2026">
+      <label for="minFees">Minimum annual fees (₹)</label>
+      <select id="minFees"></select>
+      <label for="maxFees">Maximum annual fees (₹)</label>
+      <select id="maxFees"></select>
+      <label for="preferredState">Preferred state or union territory</label>
+      <select id="preferredState"></select>
+      <label for="collegeType">Institution ownership</label>
+      <select id="collegeType"><option value="Any">Any</option><option value="Government">Government</option><option value="Private">Private</option></select>
+      <label class="profile-check"><input id="hostelRequired" type="checkbox"> I need hostel accommodation</label>
+      <label class="profile-check"><input id="scholarshipInterest" type="checkbox"> Show scholarship options</label>
+      <label for="course">Course you want to opt</label>
+      <select id="course"></select>
+      <button class="btn" id="saveProfile">Save profile</button>
+      <p id="pmsg" class="msg hide" role="status"></p>
+      </div>
+    </details>
+    <details class="profile-option">
+      <summary>Support</summary>
+      <div class="profile-option-body">
+        <p class="contact-phone hide" id="contact-phone-line">Call College Finder: <a id="appPhone"></a></p>
+        <label for="cn">Your name</label><input id="cn" autocomplete="name">
+        <label for="cmobile">Your contact number</label><input id="cmobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel">
+        <label for="cm">Message</label><textarea id="cm" rows="4"></textarea>
+        <button class="btn" id="sendMsg">Send message</button>
+        <p id="cmsg" class="msg hide" role="status"></p>
+      </div>
+    </details>
+    <details class="profile-option">
+      <summary>Account</summary>
+      <div class="profile-option-body">
+        <p>Signed in as <strong id="accountName"></strong></p>
+        <p class="muted">Mobile number: <span id="accountMobile"></span></p>
+        <button class="btn ghost" id="logout" type="button">Log out</button>
+      </div>
+    </details>
+    </div>
+  </section>
+
+  <section id="p-colleges" class="hide">
+    <h1>Colleges by course</h1>
+    <section class="national-directory" aria-labelledby="directorySourceTitle">
+      <div>
+        <p class="welcome-kicker">OFFICIAL NATIONAL DIRECTORY</p>
+        <h2 id="directorySourceTitle">Browse India's AISHE college directory</h2>
+        <p>AISHE reports 54,319 colleges nationwide. Open its directory to search the full institution list by category and location.</p>
+        <a class="btn directory-link" href="https://dashboard.aishe.gov.in/hedirectory/#/hedirectory" target="_blank" rel="noopener noreferrer">Open official AISHE directory</a>
+      </div>
+      <p class="directory-note">This page's course groups below are sample records, not a complete list. AISHE institution data does not provide current course-level admission requirements; confirm eligibility, exams, fees, and deadlines on each college's official site.</p>
+    </section>
+    <h2 class="sample-heading">Sample colleges by course</h2>
+    <p class="muted">Open a college to view the sample details currently available in this app.</p>
+    <div id="courseDirectory"></div>
+  </section>
+</main>
+
+<dialog id="collegeDialog" class="college-dialog" aria-labelledby="collegeTitle">
+  <div class="dialog-content">
+    <button class="dialog-close" id="closeCollegeDialog" type="button" aria-label="Close college details">×</button>
+    <p class="welcome-kicker">COLLEGE DETAILS</p>
+    <h2 id="collegeTitle"></h2>
+    <p id="collegeLocation" class="muted"></p>
+    <div class="details-grid">
+      <div><span class="detail-label">Course area</span><strong id="collegeCourse"></strong></div>
+      <div><span class="detail-label">Estimated fees</span><strong id="collegeFees"></strong></div>
+      <div class="detail-wide"><span class="detail-label">Type and admissions</span><strong id="collegeAdmission"></strong></div>
+    </div>
+    <p class="muted details-note">Fees and admissions are sample estimates. Confirm current details with the college before applying.</p>
+  </div>
+</dialog>
+
+<button id="cb-btn" aria-expanded="false" aria-controls="cb">Ask AI</button>
+<aside id="cb" aria-label="College chatbot">
+  <div id="cb-head"><span>College assistant</span><button id="cb-x" aria-label="Close chat">×</button></div>
+  <div id="cb-log" aria-live="polite"></div>
+  <div id="cb-chips"></div>
+  <form id="cb-form">
+    <button id="cb-mic" class="chat-mic" type="button" aria-label="Use voice input" title="Use voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/></svg></button>
+    <input id="cb-in" placeholder="Ask a question" aria-label="Your question"><button class="btn" type="submit">Send</button>
+  </form>
+  <p id="cb-status" class="sr-only" role="status" aria-live="polite"></p>
+</aside>
+</div>
+
+<script src="script.js?v=local-ai-1"></script>
+</body>
+</html>
